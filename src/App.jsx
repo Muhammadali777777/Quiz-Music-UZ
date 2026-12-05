@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import AudioLibraryModal from './components/AudioLibraryModal';
 import BackgroundVisuals from './components/BackgroundVisuals';
+import FilmGameView from './components/FilmGameView';
+import FilmMenu from './components/FilmMenu';
+import FilmResultsView from './components/FilmResultsView';
+import GameSelection from './components/GameSelection';
 import GameView from './components/GameView';
 import Header from './components/Header';
 import MainMenu from './components/MainMenu';
 import ResultsView from './components/ResultsView';
+import { buildFilmQuestions } from './data/films';
 import { buildQuizQuestions } from './data/songs';
 import { TRANSLATIONS } from './data/translations';
 import { playClickSfx, playFinishSfx } from './utils/soundFx';
@@ -23,7 +28,10 @@ export default function App() {
   const [language, setLanguage] = useState(loadLanguage);
   const [uiSoundEnabled, setUiSoundEnabled] = useState(loadUiSound);
   const [difficulty, setDifficulty] = useState('easy');
-  const [view, setView] = useState('menu'); // 'menu' | 'game' | 'results'
+  const [view, setView] = useState('hub');
+  const [filmDifficulty, setFilmDifficulty] = useState('easy');
+  const [filmQuestions, setFilmQuestions] = useState([]);
+  const [filmResults, setFilmResults] = useState(null);
   const [scores, setScores] = useState(loadScores);
   const [questions, setQuestions] = useState([]);
   const [sessionResults, setSessionResults] = useState(null);
@@ -67,7 +75,20 @@ export default function App() {
   const handleGoHome = () => {
     playClickSfx(uiSoundEnabled);
     setIsMusicPlaying(false);
-    setView('menu');
+    setView('hub');
+  };
+
+  const startFilmSession = () => {
+    playClickSfx(uiSoundEnabled);
+    setFilmQuestions(buildFilmQuestions(filmDifficulty));
+    setFilmResults(null);
+    setView('film-game');
+  };
+
+  const handleFinishFilmGame = (results) => {
+    playFinishSfx(uiSoundEnabled);
+    setFilmResults(results);
+    setView('film-results');
   };
 
   const handleFinishGame = (results) => {
@@ -116,8 +137,16 @@ export default function App() {
             playClickSfx(uiSoundEnabled);
             setLibraryOpen(true);
           }}
+          showLibrary={view === 'menu' || view === 'game' || view === 'results'}
           onLogoClick={handleGoHome}
         />
+
+        {view === 'hub' && (
+          <GameSelection
+            onSelectMusic={() => setView('menu')}
+            onSelectFilms={() => setView('film-menu')}
+          />
+        )}
 
         {view === 'menu' && (
           <MainMenu
@@ -126,6 +155,36 @@ export default function App() {
             onSelectDifficulty={handleSelectDifficulty}
             onStartGame={() => startSession(difficulty)}
             scores={scores}
+            onGoHome={handleGoHome}
+          />
+        )}
+
+        {view === 'film-menu' && (
+          <FilmMenu
+            difficulty={filmDifficulty}
+            onSelectDifficulty={(nextDifficulty) => {
+              playClickSfx(uiSoundEnabled);
+              setFilmDifficulty(nextDifficulty);
+            }}
+            onStart={startFilmSession}
+            onGoHome={handleGoHome}
+          />
+        )}
+
+        {view === 'film-game' && filmQuestions.length > 0 && (
+          <FilmGameView
+            difficulty={filmDifficulty}
+            questions={filmQuestions}
+            onFinish={handleFinishFilmGame}
+            onGoHome={handleGoHome}
+          />
+        )}
+
+        {view === 'film-results' && filmResults && (
+          <FilmResultsView
+            results={filmResults}
+            onPlayAgain={startFilmSession}
+            onGoHome={handleGoHome}
           />
         )}
 

@@ -1,5 +1,5 @@
 import { DIFFICULTY_CONFIG, SONGS } from '../data/songs';
-import { ArrowRightIcon, MusicDiscIcon, SparklesIcon, TrophyIcon } from './Icons';
+import { ArrowRightIcon, HomeIcon, MusicDiscIcon, SparklesIcon, TrophyIcon } from './Icons';
 
 export default function MainMenu({
   t,
@@ -7,6 +7,7 @@ export default function MainMenu({
   onSelectDifficulty,
   onStartGame,
   scores,
+  onGoHome,
 }) {
   const difficultyOrder = ['easy', 'medium', 'hard'];
 
@@ -15,6 +16,10 @@ export default function MainMenu({
       {/* Left Studio Hero Column */}
       <section className="hero-card hero-panel">
         <div className="hero-top-row">
+          <button type="button" className="ghost-nav-btn" onClick={onGoHome}>
+            <HomeIcon className="w-4 h-4" />
+            <span>На главную</span>
+          </button>
           <div className="hero-badge">
             <span className="hero-badge-dot" aria-hidden="true" />
             <SparklesIcon className="w-4 h-4" />

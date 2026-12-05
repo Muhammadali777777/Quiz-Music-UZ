@@ -9,6 +9,7 @@ export default function Header({
   onToggleUiSound,
   onOpenLibrary,
   onLogoClick,
+  showLibrary = true,
 }) {
   return (
     <header className="top-header">
@@ -25,15 +26,17 @@ export default function Header({
       </button>
 
       <div className="header-controls">
-        <button
-          type="button"
-          className="icon-pill-btn"
-          onClick={onOpenLibrary}
-          title={t.audioLibraryBtn}
-        >
-          <LibraryIcon className="w-4 h-4" />
-          <span className="hide-sm">{t.audioLibraryBtn}</span>
-        </button>
+        {showLibrary && (
+          <button
+            type="button"
+            className="icon-pill-btn"
+            onClick={onOpenLibrary}
+            title={t.audioLibraryBtn}
+          >
+            <LibraryIcon className="w-4 h-4" />
+            <span className="hide-sm">{t.audioLibraryBtn}</span>
+          </button>
+        )}
 
         <button
           type="button"
